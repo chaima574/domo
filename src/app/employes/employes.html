@@ -1,0 +1,165 @@
+<div class="container mt-4">
+  <h3 class="text-center">Liste des employés</h3>
+
+  <!-- Barre de recherche et bouton Ajouter -->
+  <div class="row mt-3">
+    <div class="col-md-11">
+      <input 
+        type="text"
+        class="form-control"
+        placeholder="Rechercher un employé..."
+        [(ngModel)]="keyword"
+        (input)="filter()"
+      >
+    </div>
+
+    <div class="col-md-1 text-end">
+      <button class="btn btn-success" (click)="openAddModal()">
+        <i class="bi bi-plus"></i>
+      </button>
+    </div>
+  </div>
+
+  <!-- Message d'erreur -->
+  <div *ngIf="erreur" class="alert alert-danger text-center mt-3">{{ erreur }}</div>
+
+  <!-- Table des employés -->
+  <table *ngIf="employes.length > 0" class="table table-striped table-bordered mt-3">
+    <thead class="table-dark">
+      <tr>
+        <th>ID</th>
+        <th>Nom</th>
+        <th>Prénom</th>
+        <th>Email</th>
+        <th>Téléphone</th>
+        <th>Actions</th>
+      </tr>
+    </thead>
+    <tbody>
+<tr *ngFor="let emp of employes | paginate: { itemsPerPage: 5, currentPage: p }; trackBy: trackByEmpId">
+        <td>{{ emp.id }}</td>
+        <td>{{ emp.nom }}</td>
+        <td>{{ emp.prenom }}</td>
+        <td>{{ emp.email }}</td>
+        <td>{{ emp.tel }}</td>
+        <td class="text-center">
+          <!-- Modifier -->
+          <button class="btn btn-sm btn-outline-primary me-2" title="Modifier" (click)="openEditModal(emp)">
+            <i class="bi bi-pencil"></i>
+          </button>
+
+          <!-- Supprimer -->
+          <button class="btn btn-sm btn-outline-danger" title="Supprimer" (click)="openDeleteModal(emp.id!)">
+            <i class="bi bi-trash"></i>
+          </button>
+        </td>
+      </tr>
+    </tbody>
+  </table>
+
+  <!-- Pagination -->
+  <pagination-controls 
+    (pageChange)="p = $event"
+    previousLabel="Précédent"
+    nextLabel="Suivant"
+    class="d-flex justify-content-center mt-2">
+  </pagination-controls>
+</div>
+
+<!-- Modal Ajouter Employé -->
+<div class="modal fade" id="addEmployeModal">
+  <div class="modal-dialog">
+    <div class="modal-content">
+
+      <div class="modal-header bg-success text-white">
+        <h5 class="modal-title">Ajouter un employé</h5>
+        <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+      </div>
+
+      <div class="modal-body">
+        <form #addForm="ngForm" (ngSubmit)="onAdd(addForm)">
+          <div class="mb-3">
+            <label class="form-label">Nom</label>
+            <input type="text" class="form-control" name="nom" [(ngModel)]="nom" required>
+          </div>
+          <div class="mb-3">
+            <label class="form-label">Prénom</label>
+            <input type="text" class="form-control" name="prenom" [(ngModel)]="prenom" required>
+          </div>
+          <div class="mb-3">
+            <label class="form-label">Email</label>
+            <input type="email" class="form-control" name="email" [(ngModel)]="email" required>
+          </div>
+          <div class="mb-3">
+            <label class="form-label">Téléphone</label>
+            <input type="text" class="form-control" name="tel" [(ngModel)]="tel" required>
+          </div>
+
+          <button type="submit" class="btn btn-success">Enregistrer</button>
+        </form>
+      </div>
+
+    </div>
+  </div>
+</div>
+
+<!-- Modal Modifier Employé -->
+<div class="modal fade" id="editEmployeModal">
+  <div class="modal-dialog">
+    <div class="modal-content">
+
+      <div class="modal-header bg-primary text-white">
+        <h5 class="modal-title">Modifier l'employé</h5>
+        <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+      </div>
+
+      <div class="modal-body">
+        <div *ngIf="editEmp">
+          <div class="mb-3">
+            <label class="form-label">Nom</label>
+            <input type="text" class="form-control" [(ngModel)]="editEmp.nom" name="editNom" required>
+          </div>
+          <div class="mb-3">
+            <label class="form-label">Prénom</label>
+            <input type="text" class="form-control" [(ngModel)]="editEmp.prenom" name="editPrenom" required>
+          </div>
+          <div class="mb-3">
+            <label class="form-label">Email</label>
+            <input type="email" class="form-control" [(ngModel)]="editEmp.email" name="editEmail" required>
+          </div>
+          <div class="mb-3">
+            <label class="form-label">Téléphone</label>
+            <input type="text" class="form-control" [(ngModel)]="editEmp.tel" name="editTel" required>
+          </div>
+        </div>
+      </div>
+
+      <div class="modal-footer">
+        <button class="btn btn-primary" (click)="confirmEdit()">Enregistrer</button>
+      </div>
+
+    </div>
+  </div>
+</div>
+
+<!-- Modal Supprimer Employé -->
+<div class="modal fade" id="deleteEmployeModal">
+  <div class="modal-dialog modal-dialog-centered">
+    <div class="modal-content">
+
+      <div class="modal-header bg-danger text-white">
+        <h5 class="modal-title">Confirmation de suppression</h5>
+        <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+      </div>
+
+      <div class="modal-body">
+        <p>Voulez-vous vraiment supprimer l'employé avec l'ID {{selectedId}} ?</p>
+      </div>
+
+      <div class="modal-footer">
+        <button class="btn btn-danger" (click)="confirmDelete()">Supprimer</button>
+      </div>
+
+    </div>
+  </div>
+</div>
